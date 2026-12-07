@@ -1154,15 +1154,17 @@ test("bottom bar keeps the mic in the middle and follows the account", () => {
       more: ["marketplace", "services"],
     },
   );
-  assert.deepEqual(
-    tabSlots({ signedIn: true, seller: true, coordinator: true }),
-    {
-      second: "manage",
-      fourth: "activity",
-      fifth: "more",
-      more: rest,
-    },
-  );
+});
+
+test("a coordinator gains My Products in More after becoming a seller", () => {
+  const coordinator = { signedIn: true, seller: false, coordinator: true };
+  const managedTabs = { second: "manage", fourth: "activity", fifth: "more" };
+  const rest = ["marketplace", "services", "profile"];
+  assert.deepEqual(tabSlots(coordinator), { ...managedTabs, more: rest });
+  assert.deepEqual(tabSlots({ ...coordinator, seller: true }), {
+    ...managedTabs,
+    more: ["my-listings", ...rest],
+  });
 });
 
 test("every product group offers only known tags, and every group has some", () => {

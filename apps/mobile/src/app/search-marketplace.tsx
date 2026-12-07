@@ -1,4 +1,4 @@
-import SearchScreen from "../screens/SearchScreen";
+import MarketplaceSearchScreen from "../screens/MarketplaceSearchScreen";
 export default function SearchMarketplaceScreen() {
-  return <SearchScreen scope="marketplace" />;
+  return <MarketplaceSearchScreen />;
 }

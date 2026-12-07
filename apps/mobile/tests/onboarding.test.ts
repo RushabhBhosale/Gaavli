@@ -14,6 +14,8 @@ import {
   type SessionStorage,
 } from "../src/storage/session";
 import { useAppStore } from "../src/store";
+import { hasCoordinatorRole } from "../src/data/accountAccess";
+import { tabSlots } from "../src/data/dashboardTabs";
 import { errorMessage } from "../src/errors";
 import { ApiError } from "../src/api/client";
 import { messages } from "../src/i18n";
@@ -312,6 +314,55 @@ test("seller capability is securely persisted and restored without changing iden
   await persistSession(storage, session, useAppStore.getState().setSession);
   assert.equal(useAppStore.getState().session?.user.isSeller, false);
   useAppStore.getState().setSession(null);
+});
+
+test("a refreshed seller session updates an open coordinator More menu", async () => {
+  const store = useAppStore;
+  const previous = store.getState().session;
+  const coordinator = {
+    ...session,
+    user: { ...session.user, isCoordinator: true, isSeller: false },
+  };
+  store.getState().setSession(coordinator);
+  const currentTabs = () => {
+    const account = store.getState().session;
+    return tabSlots({
+      signedIn: !!account,
+      seller: !!account?.user.isSeller,
+      coordinator: hasCoordinatorRole(account?.user),
+    });
+  };
+
+  // More consumes this reactive session state even if it was already open.
+  const updates: ReturnType<typeof currentTabs>[] = [];
+  const unsubscribe = store.subscribe((state, last) => {
+    if (state.session !== last.session) updates.push(currentTabs());
+  });
+  let completeWrite!: () => void;
+  const writing = new Promise<void>((resolve) => {
+    completeWrite = resolve;
+  });
+  try {
+    assert.equal(currentTabs().more.includes("my-listings"), false);
+    const update = persistSession(
+      { read: async () => null, write: () => writing, clear: async () => {} },
+      { ...coordinator, user: { ...coordinator.user, isSeller: true } },
+      store.getState().setSession,
+    );
+    assert.deepEqual(updates, []);
+    assert.equal(currentTabs().more.includes("my-listings"), false);
+    completeWrite();
+    await update;
+    assert.deepEqual(updates, [{
+      second: "manage",
+      fourth: "activity",
+      fifth: "more",
+      more: ["my-listings", "marketplace", "services", "profile"],
+    }]);
+  } finally {
+    unsubscribe();
+    store.getState().setSession(previous);
+  }
 });
 
 test("login history never overrides village onboarding or selected guest browsing", async () => {
