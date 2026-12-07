@@ -122,10 +122,10 @@ export default function MarketplaceScreen() {
     onResult: (transcript) => {
       const normalized = voiceProductSearch(transcript, language);
       if (!normalized.text) return;
-      setQuery(normalized.text);
-      setSearch(normalized.text);
-      if (normalized.productGroup)
-        setCategory(marketplaceCategory(normalized.productGroup));
+      router.push({
+        pathname: "/search-marketplace",
+        params: { q: normalized.text },
+      });
     },
   });
   const voiceBusy = voice.status !== "idle";
@@ -194,13 +194,6 @@ export default function MarketplaceScreen() {
       loading(section.feed) ||
       (section.feed.isError && !offline),
   );
-  function submitSearch() {
-    voice.cancel();
-    const value = query.trim();
-    setSearch(value);
-    if (value === search) refresh();
-  }
-
   return (
     <View style={s.safe}>
       <AppHeader
@@ -219,7 +212,7 @@ export default function MarketplaceScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.search}
-            onPress={submitSearch}
+            onPress={() => router.push("/search-marketplace")}
             style={({ pressed }) => [s.voiceSearch, pressed && d.pressed]}
           >
             <Ionicons
@@ -231,12 +224,7 @@ export default function MarketplaceScreen() {
           <Pressable
             accessibilityRole="search"
             accessibilityLabel={t.marketplaceSearchPlaceholder}
-            onPress={() =>
-              router.push({
-                pathname: "/search-marketplace",
-                params: { q: search },
-              })
-            }
+            onPress={() => router.push("/search-marketplace")}
             style={s.searchButton}
           >
             <Text

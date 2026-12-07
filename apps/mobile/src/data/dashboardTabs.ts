@@ -21,7 +21,7 @@ export function tabSlots(account: {
       second: "manage",
       fourth: "activity",
       fifth: "more",
-      more: rest,
+      more: account.seller ? ["my-listings", ...rest] : rest,
     };
   if (account.seller)
     return {

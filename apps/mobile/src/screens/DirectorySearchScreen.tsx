@@ -41,15 +41,14 @@ export default function DirectorySearchScreen({
     return () => clearTimeout(timer);
   }, [text]);
   const query = useDirectory(module, search, null);
-  const entries = search
-    ? Array.from(
-        new Map(
-          (query.data?.pages.flatMap((page) => page.entries) ?? []).map(
-            (entry) => [entry.id, entry],
-          ),
-        ).values(),
-      )
-    : [];
+  const entries = Array.from(
+    new Map(
+      (query.data?.pages.flatMap((page) => page.entries) ?? []).map((entry) => [
+        entry.id,
+        entry,
+      ]),
+    ).values(),
+  );
   const voice = useVoiceSearch({
     language,
     scope: `search-${module}`,
@@ -130,16 +129,15 @@ export default function DirectorySearchScreen({
             {note}
           </Text>
         )}
-        {!search && <Text style={d.description}>{placeholder}</Text>}
-        {!!search && offline && (
+        {offline && (
           <Text style={d.description}>
             {query.data ? t.listingsOffline : t.listingsOfflineEmpty}
           </Text>
         )}
-        {!!search && !offline && query.isPending && (
+        {!offline && query.isPending && (
           <SkeletonList rows={4} label={t.listingsLoading} />
         )}
-        {!!search && query.isError && !offline && (
+        {query.isError && !offline && (
           <>
             <ErrorMessage message={t.dashboardDirectoryFailed} />
             <Button secondary onPress={() => void query.refetch()}>
@@ -147,7 +145,7 @@ export default function DirectorySearchScreen({
             </Button>
           </>
         )}
-        {!!search && !query.isPending && !query.isError && !entries.length && (
+        {!query.isPending && !query.isError && !entries.length && (
           <Text style={d.description}>{t.dashboardDirectoryEmpty}</Text>
         )}
         {entries.map((entry) => (
@@ -163,7 +161,7 @@ export default function DirectorySearchScreen({
             }
           />
         ))}
-        {!!search && query.hasNextPage && (
+        {query.hasNextPage && (
           <Button
             secondary
             disabled={offline || query.isFetching}

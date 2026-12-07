@@ -235,7 +235,7 @@ export function GaavliTabBar({ state, navigation }: TabBarProps) {
                     />
                   </View>
                   <Text style={[s.rowText, on && s.rowTextOn]}>
-                    {slot.label}
+                    {route === "my-listings" ? t.myProducts : slot.label}
                   </Text>
                   <Ionicons
                     accessible={false}

@@ -1,3 +1,11 @@
+## 2026-12-04 - My Products for coordinator-sellers
+
+- Accounts with both coordinator and seller capabilities keep the Manage tab
+  and can now open My Products from More. When a refreshed session adds seller
+  capability, the menu updates without signing out or closing the sheet.
+  Coordinators who are not sellers do not get this item. The existing seller
+  route, listing query, and server-side permissions are unchanged.
+
 ## 2026-11-20 - Admin provider type option management
 
 - Added Provider Type Management before Master Management in the Service
